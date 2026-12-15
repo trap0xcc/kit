@@ -20,6 +20,7 @@ commit and ships it inside itself.
 - `chat-window`: that tab made (`make`, `update`, `show`).
 - `log`: debug lines in that tab, in grey; optionally kept in a saved variable
   for reading outside the game.
+- `events`: game events by name, one handler each (`events.on`).
 - `tests/mock.lua`: a stand-in for the game client, for tests. A project copies
   it in with the kit and adds its own game state on top.
 
