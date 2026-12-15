@@ -166,6 +166,14 @@ function M.game(G)
   return G
 end
 
+-- A project's brand module for tests (see README.md), `fields` over the made-up project's.
+function M.brand(fields)
+  local brand = { global = "Kit", title = "Kit", color = "|cff69ccf0", icon = "Interface\\Icons\\INV_Misc_QuestionMark",
+    version = "develop" }
+  for k, v in pairs(fields or {}) do brand[k] = v end
+  return { name = "brand", dependencies = {}, init = function() return brand end }
+end
+
 -- Kit modules `names` (files lib/<name>.lua, under `dir`, "." by default), loaded in game `G` as an
 -- addon loads them: addon/shim.lua first, then each file, its first `return {` registering it.
 -- `host` is the project's own modules ({ name = def }: its brand, its setting-list). Returns the

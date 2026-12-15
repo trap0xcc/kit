@@ -8,5 +8,10 @@ return {
   read = {
     -- Frames (both projects use them; seen in the client).
     "CreateFrame", "GameTooltip",
+    -- The chat tab (TrapPort's; not all yet seen in the client: chat.lua checks each first).
+    "NUM_CHAT_WINDOWS", "GetChatWindowInfo", "FCF_OpenNewWindow", "ChatFrame_RemoveAllMessageGroups",
+    "ChatFrame_AddMessageGroup", "RemoveChatWindowChannel", "FCF_SelectDockFrame",
+    -- Debug lines (TrapAuras' log: issecretvalue only where the client has it).
+    "issecretvalue", "date",
   },
 }

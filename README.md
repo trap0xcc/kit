@@ -15,6 +15,11 @@ commit and ships it inside itself.
 - `panel`: what the dark panels share: a line of text, text clipped to a width,
   the panel's look, and rows of icon and name (made once, sorted, extras
   hidden).
+- `chat`: the project's chat lines (`say`, with its coloured name), in its own
+  chat tab, a chat window named for it, while there is one.
+- `chat-window`: that tab made (`make`, `update`, `show`).
+- `log`: debug lines in that tab, in grey; optionally kept in a saved variable
+  for reading outside the game.
 - `tests/mock.lua`: a stand-in for the game client, for tests. A project copies
   it in with the kit and adds its own game state on top.
 
@@ -25,6 +30,16 @@ aura library loads them as they are. An addon lists `addon/shim.lua` first in
 its TOC, and its build turns each module's first `return {` into
 `local _, ns = ...` and `ns.module {`, so the file registers itself; then
 `ns.require("name")` starts a module the first time it is asked for.
+
+### What a project gives the kit
+
+Kit modules learn about the project from modules the project registers itself:
+
+- `brand`: a table with `global` (letters and digits, for frame names: the
+  settings window is `<global>SettingsWindow`), `title` (what the player reads),
+  `color` (`|cffRRGGBB`, before the title in chat), `icon` (the minimap button's
+  texture), `version`, and optionally `releases` (where to read what is new) and
+  `welcome` (a first-run chat line).
 
 ## Working on it
 
