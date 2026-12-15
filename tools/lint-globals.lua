@@ -13,6 +13,9 @@ return {
     "ChatFrame_AddMessageGroup", "RemoveChatWindowChannel", "FCF_SelectDockFrame",
     -- The settings (both projects; seen in the client). PlayerName's text is the whole name.
     "PlayerName", "UnitName", "UnitClass", "UnitRace", "UnitLevel", "UnitFactionGroup", "time", "C_Timer",
+    -- The settings window and minimap button (both projects; seen in the client).
+    "UIParent", "UISpecialFrames", "GameFontHighlightSmall", "GetCursorPosition", "GetPhysicalScreenSize",
+    "InCombatLockdown", "GetCurrentKeyBoardFocus", "IsControlKeyDown", "IsShiftKeyDown", "LibStub",
     -- Debug lines (TrapAuras' log: issecretvalue only where the client has it).
     "issecretvalue", "date",
   },

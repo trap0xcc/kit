@@ -24,6 +24,8 @@ commit and ships it inside itself.
 - `settings`: layered settings (a profile, this character, every character, else
   a default worked out for the character), kept in the project's saved data;
   profiles to pick, make, delete and lend for a while. See [docs/settings.md].
+- `settings-window`: the window that edits them, its minimap button, pick list,
+  confirm box and time slider.
 - `tests/mock.lua`: a stand-in for the game client, for tests. A project copies
   it in with the kit and adds its own game state on top.
 

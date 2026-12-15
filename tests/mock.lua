@@ -59,15 +59,17 @@ function M.game(G)
     function frame:GetAttribute(key) return self.attributes[key] end
     function frame:SetText(text) self.text = text end
     function frame:GetText() return self.text end
+    -- (`visible`, not `shown`: code keeps fields of its own on its frames, the settings window a
+    -- `shown`.)
     function frame:SetShown(shown)
       local was = self:IsShown()
-      self.shown = shown and true or false
-      if was and not self.shown and self.scripts.OnHide then self.scripts.OnHide(self) end
-      if not was and self.shown and self.scripts.OnShow then self.scripts.OnShow(self) end
+      self.visible = shown and true or false
+      if was and not self.visible and self.scripts.OnHide then self.scripts.OnHide(self) end
+      if not was and self.visible and self.scripts.OnShow then self.scripts.OnShow(self) end
     end
     function frame:Show() self:SetShown(true) end
     function frame:Hide() self:SetShown(false) end
-    function frame:IsShown() return self.shown == true end
+    function frame:IsShown() return self.visible == true end
     function frame:IsVisible() return self:IsShown() and (not self.parent or not self.parent.IsVisible
       or self.parent == G.UIParent or self.parent:IsVisible()) end
     function frame:SetEnabled(on) self.disabled = not on end

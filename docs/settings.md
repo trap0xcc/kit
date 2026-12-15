@@ -1,8 +1,8 @@
 # Settings
 
-How the kit keeps a project's settings (`lib/settings.lua`) and what the
-project's `setting-list` module gives it. The window that edits them comes
-later.
+How the kit keeps a project's settings (`lib/settings.lua`), the window that
+edits them (`lib/settings-window.lua`), and what the project's `setting-list`
+module gives both.
 
 ## Layers
 
@@ -63,6 +63,29 @@ the window lists them; entries of one group are adjacent.
 | `type`    | `toggle`, `number`, `text`, `choice`, `list` or `choices` |
 | `default` | `function(who)`: the value, and optionally why            |
 
+What the window needs, by kind:
+
+| Field       | For                 | What it is                                 |
+| ----------- | ------------------- | ------------------------------------------ |
+| `min`/`max` | `number`            | Its range                                  |
+| `lines`     | `text`              | One entry per line, in a tall box          |
+| `wrap`      | `text`              | One line (Enter ends it), `wrap` rows tall |
+| `values`    | `choice`            | A fixed list of names                      |
+| `choices`   | `choice`, `list`... | `function()`: names read from the game     |
+| `order`     | `choice`            | `function(who)`: names, and how many suit  |
+| `size`      | `list`              | How many names                             |
+| `label`     | `choices`           | `function(name)`: text beside the box      |
+| `grid`      | `number`            | The rows' key: a table picker of sizes     |
+| `pad`       | `number`            | The key of "up": a place on a small screen |
+| `preview`   | with `pad`          | `function(get)`: the boxes to draw         |
+| `inGrid`    | rows, up            | Drawn with the one before, no line         |
+| `effective` | any                 | `function()`: what is in use at a default  |
+| `hidden`    | any                 | Kept and watched, not listed in the window |
+| `short`     | any                 | More words for the search                  |
+
+A `pad` preview is `{ { x, y, w, h }, ... }` in the screen's units from its
+middle; a box with `bound` is not drawn, but its edges keep to the screen.
+
 A default only reads `who`, never the game, so it answers the same in a test as
 in the game. `who` has `class` and `race` (tokens), `level`, `faction` and
 `profile`, and whatever the list's `who` adds.
@@ -80,6 +103,35 @@ On the list itself, all optional:
 `who` is read again on a level-up and after each of `relearnOn`; when the level
 changed, or `same` says the rest did, every watcher hears of it, as defaults may
 have changed.
+
+## The window
+
+Opened by the minimap button or `/click <global>Settings`; Escape or the X
+closes it, and a fight closes it until the fight ends (some settings change
+secure buttons). Tabs choose the level edited: every character, a character (any
+played), and the profile in use (a project with profiles). A setting not set at
+that level shows dimmed what it falls back to; Clear takes a value away, Move
+sends it to another level, and Reset, Delete and Forget ask first. Sections are
+listed on the left, under their areas, which open and shut; a search lists every
+setting that matches; back and forward step through the sections opened.
+
+`install(hooks)` makes the named button and, with LibStub, LibDataBroker-1.1 and
+LibDBIcon-1.0 loaded, the minimap button. By default a left-click opens the
+window and a right-click the profiles (Ctrl+Shift on one lends it for a while).
+A project changes that with hooks, all optional:
+
+| Hook          | What it does                                      |
+| ------------- | ------------------------------------------------- |
+| `click`       | `(frame, mouse)`: takes a click first; true if so |
+| `state`       | `(tip)`: lines on what is going on                |
+| `clicks`      | `(pair)`: its click lines, `pair(left, right)`    |
+| `ticking`     | `()`: true while `state` counts down              |
+| `lendMinutes` | `()`: how long a profile is lent for (60)         |
+
+The window also offers its pick list (`choose`), its confirm box (`confirm`),
+the time slider (`slider`), `pickProfile`, `minimapClick` and `minimapTooltip`;
+and calls `away(mouse)`, when the project sets it, with a click that closed the
+pick list.
 
 ## Watching
 
