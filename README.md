@@ -26,6 +26,14 @@ commit and ships it inside itself.
   profiles to pick, make, delete and lend for a while. See [docs/settings.md].
 - `settings-window`: the window that edits them, its minimap button, pick list,
   confirm box and time slider.
+- `self-check`: a `/click <global>SelfCheck` line for bug reports: the versions,
+  and the optional game functions this client lacks.
+- `item-info`: an item's name, icon and kind, as the game knows them now.
+- `player-state`: buffs, item cooldowns, weapon kinds and enchants, and whether
+  the player is in town.
+- `quip-rhythm`: when a click says something, and which line, dealt like a
+  shuffled deck.
+- `single-state`: one aura state, changed only when something differs.
 - `tests/mock.lua`: a stand-in for the game client, for tests. A project copies
   it in with the kit and adds its own game state on top.
 

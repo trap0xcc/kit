@@ -16,6 +16,11 @@ return {
     -- The settings window and minimap button (both projects; seen in the client).
     "UIParent", "UISpecialFrames", "GameFontHighlightSmall", "GetCursorPosition", "GetPhysicalScreenSize",
     "InCombatLockdown", "GetCurrentKeyBoardFocus", "IsControlKeyDown", "IsShiftKeyDown", "LibStub",
+    -- The helpers from TrapAuras' library (on its own list, seen in the client; each optional one
+    -- checked before use).
+    "AuraUtil", "C_ChatInfo", "C_Container", "C_Item", "C_UnitAuras", "Enum", "GetBuildInfo",
+    "GetInventoryItemCooldown", "GetInventoryItemID", "GetItemCooldown", "GetItemInfo", "GetItemInfoInstant",
+    "GetTime", "GetWeaponEnchantInfo", "IsResting", "NUM_TOTAL_EQUIPPED_BAG_SLOTS", "SendChatMessage", "UnitAura",
     -- Debug lines (TrapAuras' log: issecretvalue only where the client has it).
     "issecretvalue", "date",
   },
