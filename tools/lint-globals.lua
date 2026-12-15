@@ -11,6 +11,8 @@ return {
     -- The chat tab (TrapPort's; not all yet seen in the client: chat.lua checks each first).
     "NUM_CHAT_WINDOWS", "GetChatWindowInfo", "FCF_OpenNewWindow", "ChatFrame_RemoveAllMessageGroups",
     "ChatFrame_AddMessageGroup", "RemoveChatWindowChannel", "FCF_SelectDockFrame",
+    -- The settings (both projects; seen in the client). PlayerName's text is the whole name.
+    "PlayerName", "UnitName", "UnitClass", "UnitRace", "UnitLevel", "UnitFactionGroup", "time", "C_Timer",
     -- Debug lines (TrapAuras' log: issecretvalue only where the client has it).
     "issecretvalue", "date",
   },

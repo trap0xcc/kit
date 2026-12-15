@@ -21,6 +21,9 @@ commit and ships it inside itself.
 - `log`: debug lines in that tab, in grey; optionally kept in a saved variable
   for reading outside the game.
 - `events`: game events by name, one handler each (`events.on`).
+- `settings`: layered settings (a profile, this character, every character, else
+  a default worked out for the character), kept in the project's saved data;
+  profiles to pick, make, delete and lend for a while. See [docs/settings.md].
 - `tests/mock.lua`: a stand-in for the game client, for tests. A project copies
   it in with the kit and adds its own game state on top.
 
@@ -50,3 +53,4 @@ builds it the first time). See `AGENTS.md` for how changes are made.
 
 [TrapAuras]: https://github.com/trap0xcc/auras
 [TrapPort]: https://github.com/trap0xcc/portals
+[docs/settings.md]: docs/settings.md

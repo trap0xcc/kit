@@ -174,6 +174,24 @@ function M.brand(fields)
   return { name = "brand", dependencies = {}, init = function() return brand end }
 end
 
+-- A project's setting-list for tests: three settings and two profiles, unless `list` is given.
+function M.settingList(list)
+  if not list then
+    list = { profiles = { "Default", "Quiet" }, notes = {} }
+    list[1] = { key = "general.on", section = "General", group = "Main", name = "On", type = "toggle",
+      default = function() return true end, desc = "On." }
+    list[2] = { key = "general.mode", section = "General", group = "Main", name = "Mode", type = "choice",
+      values = { "Quiet", "Normal" }, desc = "How loud.",
+      default = function(who)
+        if who.profile == "Quiet" then return "Quiet", "the Quiet profile's" end
+        return "Normal"
+      end }
+    list[3] = { key = "look.scale", section = "Look", group = "Size", name = "Scale", type = "number", min = 0.5,
+      max = 2, default = function(who) return who.level < 10 and 1.2 or 1, "your level" end, desc = "Size." }
+  end
+  return { name = "setting-list", dependencies = {}, init = function() return list end }
+end
+
 -- Kit modules `names` (files lib/<name>.lua, under `dir`, "." by default), loaded in game `G` as an
 -- addon loads them: addon/shim.lua first, then each file, its first `return {` registering it.
 -- `host` is the project's own modules ({ name = def }: its brand, its setting-list). Returns the
