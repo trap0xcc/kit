@@ -15,6 +15,12 @@ return {
             frame:RegisterEvent(event)
         end
 
+        -- Every event let go, for good: a project that finds it should not run (TrapPort on a
+        -- character that is not a mage) stops here.
+        function M.stop()
+            frame:UnregisterAllEvents()
+        end
+
         frame:SetScript("OnEvent", function(_, event, ...)
             handlers[event](...)
         end)

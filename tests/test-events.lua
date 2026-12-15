@@ -9,3 +9,9 @@ events.on("PLAYER_LOGIN", function(...) heard = { ... } end)
 G.fire("PLAYER_LOGIN", 1, "two")
 assert(heard[1] == 1 and heard[2] == "two")
 assert(not pcall(events.on, "PLAYER_LOGIN", function() end), "a second handler")
+
+-- Stopped: nothing more is heard.
+heard = nil
+events.stop()
+G.fire("PLAYER_LOGIN", 2)
+assert(heard == nil, "heard after stopping")

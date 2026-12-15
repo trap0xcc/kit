@@ -20,7 +20,8 @@ commit and ships it inside itself.
 - `chat-window`: that tab made (`make`, `update`, `show`).
 - `log`: debug lines in that tab, in grey; optionally kept in a saved variable
   for reading outside the game.
-- `events`: game events by name, one handler each (`events.on`).
+- `events`: game events by name, one handler each (`events.on`), and all let go
+  at once (`events.stop`).
 - `settings`: layered settings (a profile, this character, every character, else
   a default worked out for the character), kept in the project's saved data;
   profiles to pick, make, delete and lend for a while. See [docs/settings.md].
