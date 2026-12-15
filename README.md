@@ -11,6 +11,12 @@ commit and ships it inside itself.
 
 - `addon/shim.lua`: lets kit modules load as plain addon files (`ns.module`,
   `ns.require`).
+- `rounded-panel`: a dark panel with round corners on any frame.
+- `panel`: what the dark panels share: a line of text, text clipped to a width,
+  the panel's look, and rows of icon and name (made once, sorted, extras
+  hidden).
+- `tests/mock.lua`: a stand-in for the game client, for tests. A project copies
+  it in with the kit and adds its own game state on top.
 
 ## Taking it into a project
 

@@ -20,8 +20,20 @@
   windows, with two saved tables). Nothing is shared between projects in the
   game.
 
+## Panels
+
+- `panel.base` puts a panel in the HIGH strata, above the game's windows, unless
+  told another: TrapPort puts its own in MEDIUM, with the game's windows, so
+  that a game window covers a panel and the secure cast button beside it alike
+  instead of the panel showing through.
+- Row lists take entries `{ id, name, icon }`; a project that lists items fills
+  the name and icon from the item first (TrapAuras' bags, bank and mail).
+
 ## Tooling
 
+- `tests/mock.lua` blocks the names ForeverAuras blocks in an aura (`pcall`,
+  `loadstring`, `setfenv` and the like answer nothing), so kit code that leans
+  on them fails its tests here, not in an aura.
 - `make lint` checks `lib/` and `addon/` with the debug blocks taken out
   (`tools/strip.lua`, as a project's release build does), at 140 columns (the
   trap UI bundle was written to that width); tools and tests at 120.

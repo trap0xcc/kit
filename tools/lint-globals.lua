@@ -5,5 +5,8 @@ return {
   -- Globals lib/ sets, or sets fields on.
   globals = {},
   -- Game API it only reads.
-  read = {},
+  read = {
+    -- Frames (both projects use them; seen in the client).
+    "CreateFrame", "GameTooltip",
+  },
 }
