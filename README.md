@@ -9,7 +9,16 @@ commit and ships it inside itself.
 
 ## What is in it
 
-Nothing yet: the tooling comes first.
+- `addon/shim.lua`: lets kit modules load as plain addon files (`ns.module`,
+  `ns.require`).
+
+## Taking it into a project
+
+Each module in `lib/` is a file that returns `{ name, dependencies, init }`. An
+aura library loads them as they are. An addon lists `addon/shim.lua` first in
+its TOC, and its build turns each module's first `return {` into
+`local _, ns = ...` and `ns.module {`, so the file registers itself; then
+`ns.require("name")` starts a module the first time it is asked for.
 
 ## Working on it
 
