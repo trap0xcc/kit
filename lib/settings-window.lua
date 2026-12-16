@@ -455,8 +455,9 @@ return {
                 GameTooltip:Hide()
             end)
 
+            -- A list of places set as a whole: Clear is a Reset, the set goes and the defaults are back.
             if set then
-                button(parent, "Clear", 56, function()
+                button(parent, s.places and "Reset" or "Clear", 56, function()
                     settings.clear(s.key, where, owner)
 
                     if s.grid or s.pad then
@@ -917,6 +918,31 @@ return {
                 end):SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
 
                 return ROW + 4
+            elseif s.places then
+                -- A list of fixed places (TrapAuras' Combat bar): a line each, "<word> 1" and on, picking
+                -- from `order`'s names (the ones that suit first, the rest dimmed). The project keeps
+                -- a pick: `put(i, name, where, owner)`, the first one copying what is shown.
+                local names, suits = s.order(settings.who())
+                local rank = {}
+
+                for i, name in ipairs(names) do
+                    rank[name] = i
+                end
+
+                for i = 1, s.size do
+                    local line = y - i * (ROW + 4)
+
+                    panel.label(parent, "GameFontHighlightSmall", "TOPLEFT", 16, line - 4,
+                        (set and "" or GREY) .. s.places .. " " .. i .. (set and "" or "|r"))
+                    dropdown(parent, value[i] or "None", names, function(name)
+                        s.put(i, name, where, owner)
+                        M.refresh()
+                    end, false, not set, CHOICE, function(name)
+                        return rank[name] > suits and (GREY .. name .. "|r") or name
+                    end):SetPoint("TOPLEFT", parent, "TOPLEFT", x, line)
+                end
+
+                return (s.size + 1) * (ROW + 4)
             elseif s.type == "list" then
                 local names = s.choices()
 

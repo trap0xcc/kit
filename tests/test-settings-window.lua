@@ -36,6 +36,9 @@ local function every()
       { x = 0, y = 0, w = 10, h = 10, bound = true } } end })
   add({ key = "a.y", inGrid = true, section = "Place", group = "Where", name = "Up", type = "number", min = -600,
     max = 600, default = const(0), desc = "x" })
+  add({ key = "a.places", section = "Place", group = "Slots", name = "Slots", type = "list", places = "Slot",
+    size = 3, order = function() return { "A", "B", "None" }, 2 end, default = const({}),
+    effective = function() return { "A", "None", "B" } end, put = function() end, desc = "x" })
   add({ key = "m.on", section = "Mage", group = "Mage", name = "M", type = "toggle", default = const(true),
     desc = "x" })
   add({ key = "r.on", section = "Rogue", group = "Rogue", name = "R", type = "toggle", default = const(true),
@@ -217,4 +220,48 @@ do
   G.press(G.KitSettings)
   G.press(extra[2])
   assert(seen[2] == "help")
+end
+
+
+-- A list of places: a pick line for each, keeping a pick through the setting's `put`; Reset takes the set.
+do
+  local list = every()
+  local puts = {}
+  for _, s in ipairs(list) do
+    if s.key == "a.places" then
+      s.put = function(i, name, where) puts[#puts + 1] = { i, name, where } end
+    end
+  end
+  local G, settings, window = game(list)
+  window.install()
+  G.press(G.KitSettings)
+  G.press(G.KitSettingsWindow.sections.Place)
+  local function dropdowns()
+    local out = {}
+    for _, f in ipairs(G.frames()) do
+      if f.scripts.OnClick and f.scripts.OnEnter and type(f.text) == "table" then out[#out + 1] = f end
+    end
+    return out
+  end
+  local picked
+  for _, f in ipairs(dropdowns()) do
+    G.press(f)
+    local popup = G.KitSettingsPicker
+    local names = popup and popup:IsShown() and popup.lines[3] and popup.lines[3].name == "None"
+    if names and popup.lines[1].name == "A" then
+      G.press(popup.lines[2])
+      picked = true
+      break
+    end
+    if popup then popup:Hide() end
+  end
+  assert(picked and #puts == 1 and puts[1][2] == "B" and puts[1][3] == "character", "a pick goes to put")
+  settings.set("a.places", { "B", "A", "None" }, "character")
+  local reset
+  for _, f in ipairs(G.frames()) do
+    if f.text == "Reset" then reset = f end
+  end
+  assert(reset, "set as a whole: Reset instead of Clear")
+  G.press(reset)
+  assert(settings.stored("a.places", "character") == nil)
 end

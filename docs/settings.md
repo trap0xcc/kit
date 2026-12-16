@@ -76,13 +76,15 @@ What the window needs, by kind:
 | `wrap`      | `text`              | One line (Enter ends it), `wrap` rows tall |
 | `values`    | `choice`            | A fixed list of names                      |
 | `choices`   | `choice`, `list`... | `function()`: names read from the game     |
-| `order`     | `choice`            | `function(who)`: names, and how many suit  |
+| `order`     | `choice`, `places`  | `function(who)`: names, and how many suit  |
 | `size`      | `list`              | How many names                             |
 | `label`     | `choices`           | `function(name)`: text beside the box      |
 | `grid`      | `number`            | The rows' key: a table picker of sizes     |
 | `pad`       | `number`            | The key of "up": a place on a small screen |
 | `preview`   | with `pad`          | `function(get)`: the boxes to draw         |
 | `inGrid`    | rows, up            | Drawn with the one before, no line         |
+| `places`    | `list`              | The word before each line's number         |
+| `put`       | with `places`       | `function(i, name, where, owner)`: a pick  |
 | `effective` | any                 | `function()`: what is in use at a default  |
 | `hidden`    | any                 | Kept and watched, not listed in the window |
 | `short`     | any                 | More words for the search                  |
@@ -91,6 +93,12 @@ A setting may also have `with`, `function(value)`: it gives
 `{ { key, value }, ... }`, written in the same layer when the setting is (a nil
 value removes one). For settings that go together, such as a number given two
 ways, of which one counts.
+
+A `places` list has a fixed `size`: a line for each, picking from `order`'s
+names (the ones that suit first, the rest dimmed), and `put` keeps a pick the
+way the project likes (TrapAuras' Combat bar, whose places depend on one
+another). Its `effective` gives the whole list in use at a default, and Clear
+reads Reset.
 
 A `pad` preview is `{ { x, y, w, h }, ... }` in the screen's units from its
 middle; a box with `bound` is not drawn, but its edges keep to the screen.
