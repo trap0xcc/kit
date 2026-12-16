@@ -166,7 +166,8 @@ return {
         -- `none` says so, and a divider for each RULE among them. One list, on the screen's top
         -- layer, whose lines are made once and used again (a line left over from a longer list is
         -- hidden, never left behind; a divider is a line too, that takes no mouse).
-        local function choose(anchor, names, pick, none, show)
+        -- `tip(name)`, when given, is a line's tooltip: a text, or nil for none.
+        local function choose(anchor, names, pick, none, show, tip)
             if not popup then
                 popup = CreateFrame("Frame", NAME .. "Picker", UIParent)
                 panel.base(popup, 240)
@@ -276,6 +277,19 @@ return {
                         popup:Hide()
                         popup.pick(self.name)
                     end)
+                    line:SetScript("OnEnter", function(self)
+                        local text = popup.tip and self.name and popup.tip(self.name)
+
+                        if text then
+                            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                            GameTooltip:SetText(self.name, 1, 1, 1)
+                            GameTooltip:AddLine(text, nil, nil, nil, true)
+                            GameTooltip:Show()
+                        end
+                    end)
+                    line:SetScript("OnLeave", function()
+                        GameTooltip:Hide()
+                    end)
                     popup.lines[i] = line
                 end
 
@@ -319,7 +333,7 @@ return {
                 popup.lines[i].label:SetWidth(wide - 8)
             end
 
-            popup.pick, popup.show = pick, show
+            popup.pick, popup.show, popup.tip = pick, show, tip
             popup.list:SetHeight(tall)
             popup:SetHeight(math.min(260, tall + 12))
             popup.scroll:SetVerticalScroll(0)
@@ -364,9 +378,14 @@ return {
             popup.away:Show()
         end
 
+        -- What a profile is for, the list's note (`profileNotes`), shown as a line's tooltip.
+        local function profileNote(name)
+            return settings.list.profileNotes and settings.list.profileNotes[name]
+        end
+
         -- A dropdown: a dark box with the name (or None) and an arrow; a click anywhere on it opens
-        -- the list. `dim` shows a value this level does not set itself.
-        local function dropdown(parent, value, names, pick, none, dim, width, show)
+        -- the list. `dim` shows a value this level does not set itself; `tip` as for choose.
+        local function dropdown(parent, value, names, pick, none, dim, width, show, tip)
             local box = CreateFrame("Button", nil, parent)
 
             width = width or 240
@@ -402,7 +421,7 @@ return {
                 if popup and popup:IsShown() then
                     popup:Hide()
                 else
-                    choose(self, names, pick, none, show)
+                    choose(self, names, pick, none, show, tip)
                 end
             end)
 
@@ -1134,7 +1153,7 @@ return {
                 dropdown(bar, owners.profile, settings.profiles(), function(name)
                     settings.use(name)
                     M.refresh()
-                end, false, false, 180):SetPoint("LEFT", bar, "LEFT", 60, 0)
+                end, false, false, 180, nil, profileNote):SetPoint("LEFT", bar, "LEFT", 60, 0)
                 local profile, shipped = owners.profile, settings.shipped(owners.profile)
 
                 button(bar, shipped and "Reset" or "Delete", 64, function()
@@ -1987,7 +2006,7 @@ return {
                 M.refresh()
             end, false, function(name)
                 return name == active and ("|cff40ff40" .. name .. "|r") or name
-            end)
+            end, profileNote)
         end
 
         -- The minimap button's click: the project's own first (`hooks.click(frame, mouse)`, true

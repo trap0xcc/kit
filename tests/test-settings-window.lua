@@ -165,6 +165,13 @@ do
   assert(popup:IsShown() and popup.lines[1].label and popup.lines[2].name == "Quiet")
   G.press(popup.lines[2])
   assert(settings.profile() == "Quiet")
+  -- a profile's note is its line's tooltip; the name stays as it was, the one in use green
+  settings.list.profileNotes = { Quiet = "Fewer reminders" }
+  window.minimapClick(G.UIParent, "RightButton")
+  assert(popup.show("Quiet") == "|cff40ff40Quiet|r")
+  assert(popup.tip("Quiet") == "Fewer reminders" and popup.tip("Default") == nil)
+  settings.list.profileNotes = nil
+  popup:Hide()
   window.minimapClick(G.UIParent, "RightButton")
   G.keys = { control = true, shift = true }
   G.C_Timer.After = function() end
