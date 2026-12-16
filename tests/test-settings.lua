@@ -138,6 +138,18 @@ do
   assert(#G3.printed == 0 and saved.version == "v1.1.0")
 end
 
+-- A project without a welcome line has the flag to use as it likes: it stays false until noted.
+do
+  local saved = {}
+  local S, G = game(saved)
+  assert(#G.printed == 0 and S.welcomed() == false and saved.welcomed == nil)
+  assert(S.welcomed(true) == true and saved.welcomed == true)
+  local S2 = game(saved)
+  assert(S2.welcomed() == true, "kept in the saved data")
+  local S3 = game({}, nil, { welcome = "hi" })
+  assert(S3.welcomed() == true, "the welcome line notes it")
+end
+
 -- No profiles on the list: two layers, and nothing about profiles.
 do
   local list = { notes = {}, { key = "a.b", section = "A", group = "A", name = "B", type = "toggle", desc = "B.",

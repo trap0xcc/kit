@@ -44,6 +44,10 @@ One table, the project's saved variable (or an aura's saved data), handed to
   minimap = {...}, welcomed = true, version = "v1.2.3", applied = 1 }
 ```
 
+`welcomed` is noted when the brand's `welcome` line has been said. A project
+with no such line welcomes its own way (a tour) and reads or sets the flag with
+`welcomed(done)`.
+
 A layer is shaped by the dotted keys: `ui.scale` is `ui = { scale = ... }`.
 `place(name)` gives a table of its own in it for where something is (the window,
 the minimap button, a project's panel): not a setting, and not reset with one.

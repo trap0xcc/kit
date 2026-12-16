@@ -132,13 +132,11 @@ return {
             M.generation = M.generation + 1
             store.characters[me] = type(store.characters[me]) == "table" and store.characters[me] or {}
 
-            -- The first time on this account: one chat line on where things are.
-            if not store.welcomed then
+            -- The first time on this account: one chat line on where things are, when the project
+            -- has one. A project that welcomes in its own way leaves it out and uses `welcomed`.
+            if not store.welcomed and BRAND.welcome then
                 store.welcomed = true
-
-                if BRAND.welcome then
-                    chat.say(BRAND.welcome)
-                end
+                chat.say(BRAND.welcome)
             end
 
             -- After an update: one chat line with the new version. The first load only notes the
@@ -167,6 +165,16 @@ return {
             end
 
             known = me
+        end
+
+        -- Whether this account has been welcomed yet (the first-run line above, or the project's own
+        -- way: a tour); `done` notes that it has.
+        function M.welcomed(done)
+            if done then
+                store.welcomed = true
+            end
+
+            return store.welcomed == true
         end
 
         -- Every value set in one layer, the account's or a character's (`owner`, this one when left

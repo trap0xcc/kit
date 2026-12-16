@@ -54,7 +54,8 @@ Kit modules learn about the project from modules the project registers itself:
   settings window is `<global>SettingsWindow`), `title` (what the player reads),
   `color` (`|cffRRGGBB`, before the title in chat), `icon` (the minimap button's
   texture), `version`, and optionally `releases` (where to read what is new) and
-  `welcome` (a first-run chat line).
+  `welcome` (a first-run chat line; a project that welcomes otherwise leaves it
+  out and keeps the flag itself, `settings.welcomed`).
 
 ## Working on it
 
