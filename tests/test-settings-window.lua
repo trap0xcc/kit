@@ -171,6 +171,12 @@ do
   assert(popup.show("Quiet") == "|cff40ff40Quiet|r")
   assert(popup.tip("Quiet") == "Fewer reminders" and popup.tip("Default") == nil)
   settings.list.profileNotes = nil
+  -- the player's own profiles come after a divider
+  settings.create("Mine")
+  popup:Hide()
+  window.minimapClick(G.UIParent, "RightButton")
+  assert(popup.lines[2].name == "Quiet" and popup.lines[3].name == nil and popup.lines[4].name == "Mine",
+    tostring(popup.lines[3].name))
   popup:Hide()
   window.minimapClick(G.UIParent, "RightButton")
   G.keys = { control = true, shift = true }

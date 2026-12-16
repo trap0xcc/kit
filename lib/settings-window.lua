@@ -383,6 +383,17 @@ return {
             return settings.list.profileNotes and settings.list.profileNotes[name]
         end
 
+        -- The profiles to pick from: the project's own, then a divider and the player's (when any).
+        local function profileList()
+            local names, shipped = settings.profiles(), #(settings.list.profiles or {})
+
+            if shipped > 0 and #names > shipped then
+                table.insert(names, shipped + 1, RULE)
+            end
+
+            return names
+        end
+
         -- A dropdown: a dark box with the name (or None) and an arrow; a click anywhere on it opens
         -- the list. `dim` shows a value this level does not set itself; `tip` as for choose.
         local function dropdown(parent, value, names, pick, none, dim, width, show, tip)
@@ -1150,7 +1161,7 @@ return {
                 -- The profile shown is the one in use: picking another puts it in use, so what it
                 -- sets shows on the auras at once (decided 2026-12-08: a profile looked at but not in
                 -- use read as the one in use).
-                dropdown(bar, owners.profile, settings.profiles(), function(name)
+                dropdown(bar, owners.profile, profileList(), function(name)
                     settings.use(name)
                     M.refresh()
                 end, false, false, 180, nil, profileNote):SetPoint("LEFT", bar, "LEFT", 60, 0)
@@ -1991,7 +2002,7 @@ return {
 
             local active = settings.profile()
 
-            choose(frame, settings.profiles(), function(name)
+            choose(frame, profileList(), function(name)
                 if IsControlKeyDown() and IsShiftKeyDown() then
                     if name ~= settings.profile() then
                         M.slider(hooks.lendMinutes and hooks.lendMinutes() or 60, name .. " for", function(m)
