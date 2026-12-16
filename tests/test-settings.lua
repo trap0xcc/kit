@@ -166,6 +166,20 @@ do
   assert(heard == 1 and S.get("a.b") == 2)
 end
 
+-- A level-up event gives the new level, which counts while the game still answers the old one.
+do
+  local list = { notes = {}, { key = "a.b", section = "A", group = "A", name = "B", type = "number", min = 0, max = 99,
+    desc = "B.", default = function(who) return who.level end } }
+  local S, G = game(nil, list)
+  local heard = 0
+  S.watch("t", function() heard = heard + 1 end)
+  assert(S.get("a.b") == 40)
+  G.fire("PLAYER_LEVEL_UP", 41)
+  assert(S.get("a.b") == 41 and heard == 1, "the event's level, UnitLevel still saying 40")
+  G.fire("PLAYER_LEVEL_UP")
+  assert(heard == 2 and S.get("a.b") == 40, "no level given: what the game answers")
+end
+
 -- An installer's settings: once per id, known keys only, a reset first when asked.
 do
   local saved = {}

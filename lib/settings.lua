@@ -608,13 +608,18 @@ return {
 
         -- The character read again (a level, or what the project's `who` adds and its `same(before,
         -- after)` compares: a profession learned or ranked up), and the watchers told when a default
-        -- may have changed.
-        function M.relearn()
+        -- may have changed. A level-up event gives the new `level`, taken should UnitLevel still answer
+        -- the old one then.
+        function M.relearn(level)
             local before = M.who()
 
             who = nil
 
             local after = M.who()
+
+            if tonumber(level) and tonumber(level) > after.level then
+                after.level = tonumber(level)
+            end
 
             if before.level ~= after.level or (M.list.same and not M.list.same(before, after)) then
                 changed()
@@ -648,11 +653,11 @@ return {
                 watcher:RegisterEvent(event)
             end
 
-            watcher:SetScript("OnEvent", function(_, event)
+            watcher:SetScript("OnEvent", function(_, event, level)
                 if event == "PLAYER_ENTERING_WORLD" then
                     M.arrive()
                 else
-                    M.relearn()
+                    M.relearn(event == "PLAYER_LEVEL_UP" and level or nil)
                 end
             end)
         end

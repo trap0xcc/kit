@@ -102,7 +102,8 @@ On the list itself, all optional:
 
 `who` is read again on a level-up and after each of `relearnOn`; when the level
 changed, or `same` says the rest did, every watcher hears of it, as defaults may
-have changed.
+have changed. A level-up gives the new level, which is taken if the game still
+answers the old one then.
 
 ## The window
 
