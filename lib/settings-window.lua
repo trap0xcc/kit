@@ -434,10 +434,27 @@ return {
                 end
             end
 
+            -- A setting with `derive(value, set)` may show a number other than the one it keeps (what a
+            -- value left at "worked out" comes to, from other settings), and a `note` for it: then it
+            -- is dimmed, the note stands where the range would, and typing a number keeps it even
+            -- when it is the one shown.
+            local note
+
+            if s.derive then
+                local shown
+
+                shown, note = s.derive(value, set)
+
+                if shown ~= nil then
+                    value = shown
+                end
+            end
+
+            local dim = not set or note ~= nil
             local status = set and ("Set for " .. level(where, owner) .. ".")
                 or ("Not set for " .. level(where, owner) .. ": uses " .. level(from) .. (why and (" (" .. why .. ")") or "") .. ".")
             local hit = CreateFrame("Frame", nil, parent)
-            local label = panel.label(hit, "GameFontHighlightSmall", "LEFT", 0, 0, (set and "" or GREY) .. s.name .. (set and "" or "|r"))
+            local label = panel.label(hit, "GameFontHighlightSmall", "LEFT", 0, 0, (dim and GREY or "") .. s.name .. (dim and "|r" or ""))
 
             label:SetWidth(LABEL - 8)
             label:SetJustifyH("LEFT")
@@ -511,7 +528,7 @@ return {
                 M.refresh()
             end
 
-            local x, alpha = LABEL, set and 1 or 0.5
+            local x, alpha = LABEL, dim and 0.5 or 1
 
             if s.grid then
                 -- A grid of the largest size, as a table picker: hover (or drag across from a press)
@@ -829,7 +846,7 @@ return {
 
                         n = math.max(s.min, math.min(s.max, n))
 
-                        if n ~= value then
+                        if n ~= value or note then
                             keep(n)
                         end
                     elseif text ~= value then
@@ -838,7 +855,7 @@ return {
                 end)
 
                 if s.type == "number" then
-                    panel.label(parent, "GameFontDisableSmall", "TOPLEFT", x + 74, y - 6, s.min .. " to " .. s.max)
+                    panel.label(parent, "GameFontDisableSmall", "TOPLEFT", x + 74, y - 6, note or s.min .. " to " .. s.max)
                 end
 
                 return ROW + 4

@@ -20,6 +20,9 @@ local function every()
     default = const("one\ntwo"), desc = "x" })
   add({ key = "a.wrap", section = "General", group = "Main", name = "Wrap", type = "text", wrap = 3,
     default = const("long"), desc = "x" })
+  add({ key = "a.th", section = "General", group = "Main", name = "Th", type = "number", min = -1, max = 99,
+    default = const(-1), desc = "x",
+    derive = function(value) if value < 0 then return 42, "worked out" end end })
   add({ key = "a.pick", section = "General", group = "Main", name = "Pick", type = "choice", values = { "A", "B" },
     default = const("A"), desc = "x" })
   add({ key = "a.list", section = "General", group = "Main", name = "List", type = "list", size = 2,
@@ -264,4 +267,24 @@ do
   assert(reset, "set as a whole: Reset instead of Clear")
   G.press(reset)
   assert(settings.stored("a.places", "character") == nil)
+end
+
+-- A setting that `derive`s: it shows the number worked out, dimmed, and typing that number keeps it.
+do
+  local G, settings, window = game()
+  window.install()
+  G.press(G.KitSettings)
+  G.press(G.KitSettingsWindow.sections.General)
+  local function box(text)
+    local found
+    for _, f in ipairs(G.frames()) do
+      if f.scripts.OnEditFocusLost and f.text == text then found = f end
+    end
+    return found
+  end
+  local shown = box("42")
+  assert(shown and settings.stored("a.th", "character") == nil, "the number worked out is what the box shows")
+  shown.scripts.OnEditFocusLost(shown)
+  assert(settings.stored("a.th", "character") == 42, "typed as it stands: now kept")
+  assert(box("3") and not box("-1"), "other numbers are shown as they are")
 end

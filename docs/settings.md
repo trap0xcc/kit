@@ -86,6 +86,7 @@ What the window needs, by kind:
 | `places`    | `list`              | The word before each line's number         |
 | `put`       | with `places`       | `function(i, name, where, owner)`: a pick  |
 | `effective` | any                 | `function()`: what is in use at a default  |
+| `derive`    | `number`            | `function(v, set)`: a number to show, note |
 | `hidden`    | any                 | Kept and watched, not listed in the window |
 | `short`     | any                 | More words for the search                  |
 
@@ -99,6 +100,11 @@ names (the ones that suit first, the rest dimmed), and `put` keeps a pick the
 way the project likes (TrapAuras' Combat bar, whose places depend on one
 another). Its `effective` gives the whole list in use at a default, and Clear
 reads Reset.
+
+`derive(value, set)` may give a number to show instead of the one kept, and a
+note: a value that stands for "worked out from other settings" shows what it
+comes to. With a note the box is dimmed, the note stands where its range would,
+and typing the number shown keeps it.
 
 A `pad` preview is `{ { x, y, w, h }, ... }` in the screen's units from its
 middle; a box with `bound` is not drawn, but its edges keep to the screen.
