@@ -148,6 +148,13 @@ do
   assert(S2.welcomed() == true, "kept in the saved data")
   local S3 = game({}, nil, { welcome = "hi" })
   assert(S3.welcomed() == true, "the welcome line notes it")
+  assert(S.welcomed(nil) == true and saved.welcomed == true, "nil only reads")
+  assert(S.welcomed(false) == false and saved.welcomed == nil, "false clears it")
+  S.welcomed(true)
+  S.apply({ id = 1, account = { look = { scale = 1.2 } } })
+  assert(S.welcomed() == true and saved.welcomed == true, "an apply without a reset leaves it")
+  S.apply({ id = 2, reset = true })
+  assert(S.welcomed() == false and saved.welcomed == nil, "a reset clears it")
 end
 
 -- No profiles on the list: two layers, and nothing about profiles.
