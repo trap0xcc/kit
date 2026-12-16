@@ -194,3 +194,21 @@ do
   assert(text:find("All quiet", 1, true) and text:find("Left Click: Do a thing", 1, true))
   assert(not text:find("Pick a profile", 1, true))
 end
+
+-- The project's own buttons in the header: left of the search box, the window closes before the click.
+do
+  local G, _, window = game()
+  local seen = {}
+  window.install({ buttons = {
+    { text = "Tour", click = function() seen[#seen + 1] = G.KitSettingsWindow:IsShown() end },
+    { text = "Help", width = 40, click = function() seen[#seen + 1] = "help" end },
+  } })
+  G.press(G.KitSettings)
+  local extra = G.KitSettingsWindow.extra
+  assert(#extra == 2 and extra[1].text == "Tour" and extra[2].text == "Help")
+  G.press(extra[1])
+  assert(seen[1] == false and not G.KitSettingsWindow:IsShown(), "closed before the call")
+  G.press(G.KitSettings)
+  G.press(extra[2])
+  assert(seen[2] == "help")
+end

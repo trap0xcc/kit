@@ -148,6 +148,11 @@ A project changes that with hooks, all optional:
 | `clicks`      | `(pair)`: its click lines, `pair(left, right)`    |
 | `ticking`     | `()`: true while `state` counts down              |
 | `lendMinutes` | `()`: how long a profile is lent for (60)         |
+| `buttons`     | `{ { text, width, click }, ... }`: header buttons |
+
+A `buttons` entry is a button left of the search box (`width` is 56 by default).
+The window closes first, then `click()` is called: for something that would
+otherwise be shown behind the window (TrapAuras' tour).
 
 The window also offers its pick list (`choose`), its confirm box (`confirm`),
 the time slider (`slider`), `pickProfile`, `minimapClick` and `minimapTooltip`;

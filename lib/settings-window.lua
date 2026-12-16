@@ -1282,6 +1282,26 @@ return {
             clear:SetPoint("RIGHT", close, "LEFT", -panel.corner, 0)
             window.search:SetPoint("RIGHT", clear, "LEFT", -8, 0)
 
+            -- The project's own buttons (`hooks.buttons`), left of the search box, the first nearest.
+            -- The window goes first: what a button shows would otherwise be behind it.
+            local beside = window.search
+
+            window.extra = {}
+
+            for _, extra in ipairs(hooks.buttons or {}) do
+                local b = button(window, extra.text, extra.width or 56, function()
+                    --@debug@
+                    require("log").print("settings-window", "click", extra.text)
+                    --@end-debug@
+                    window:Hide()
+                    extra.click()
+                end)
+
+                b:SetPoint("RIGHT", beside, "LEFT", -10, 0)
+                window.extra[#window.extra + 1] = b
+                beside = b
+            end
+
             -- Back and forward through the sections opened, as in a browser.
             -- The game's own page arrows (the spellbook's), which grey out by themselves when off.
             local function arrow(way, art, step)
@@ -1996,6 +2016,8 @@ return {
         --   clicks(pair)         its click lines instead of the window's: pair(left, right)
         --   ticking()            true while state shows a countdown (drawn again each second)
         --   lendMinutes()        how long a Ctrl+Shift+click lends a profile for (60 if not given)
+        --   buttons              { { text =, width =, click = fn }, ... }: buttons left of the search
+        --                        box; the window closes, then `click()` is called (a project's tour)
         function M.install(with)
             hooks = with or {}
 
