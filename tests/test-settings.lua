@@ -224,6 +224,28 @@ do
   assert(S.stored("look.scale", "account") == 6, "then the installer's")
 end
 
+-- Profiles the project no longer ships fold into the one that took their place: the choice of it, loans, and
+-- what was set (a value the new one sets itself wins; of two folded in, the first listed).
+do
+  local list = { profiles = { "Default", "Quiet" }, renamed = { { "Old", "Default" }, { "Older", "Default" } },
+    notes = {} }
+  list[1] = { key = "look.scale", section = "Look", group = "Size", name = "Scale", type = "number", min = 0,
+    max = 9, desc = "Size.", default = function() return 1 end }
+  list[2] = { key = "look.tint", section = "Look", group = "Size", name = "Tint", type = "number", min = 0,
+    max = 9, desc = "Tint.", default = function() return 1 end }
+  local saved = { profiles = { Default = { look = { scale = 2 } }, Old = { look = { scale = 3, tint = 4 } },
+      Older = { look = { scale = 5, tint = 6 } }, Quiet = {} },
+    characters = { ["Test Player"] = { profile = "Older" }, Other = { profile = "Quiet" } },
+    borrowed = { Other = { base = "Old", stack = { { "Older", 99 }, { "Quiet", 99 } } } } }
+  local S = game(saved, list)
+  assert(saved.profiles.Old == nil and saved.profiles.Older == nil)
+  assert(S.profile() == "Default" and S.stored("look.scale", "profile") == 2 and S.stored("look.tint", "profile") == 4)
+  assert(saved.borrowed.Other.base == "Default" and saved.borrowed.Other.stack[1][1] == "Default")
+  assert(saved.characters.Other.profile == "Quiet" and saved.borrowed.Other.stack[2][1] == "Quiet")
+  local S2 = game(saved, list)
+  assert(S2.stored("look.tint", "profile") == 4 and S2.profile() == "Default", "again: nothing more to move")
+end
+
 -- Places: a table of its own in the saved data.
 do
   local saved = {}

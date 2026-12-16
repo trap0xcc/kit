@@ -614,6 +614,51 @@ return {
             M.generation = M.generation + 1
         end
 
+        -- Profiles the project no longer ships (its setting-list's `renamed`, { { old, new }, ... }) are
+        -- moved to the one that took their place: a character's choice of one, a profile lent and the
+        -- one to come back after, and what was set in it, setting by setting, where the new one sets
+        -- nothing (so the first of two folded into one wins).
+        local function rename()
+            for _, pair in ipairs(M.list.renamed or {}) do
+                local old, new = pair[1], pair[2]
+                local from = store.profiles[old]
+
+                if type(from) == "table" then
+                    local into = type(store.profiles[new]) == "table" and store.profiles[new] or {}
+
+                    for key in pairs(byKey) do
+                        local value = find(from, key)
+
+                        if value ~= nil and find(into, key) == nil then
+                            put(into, key, value)
+                        end
+                    end
+
+                    store.profiles[new] = into
+                end
+
+                store.profiles[old] = nil
+
+                for _, t in pairs(store.characters) do
+                    if type(t) == "table" and t.profile == old then
+                        t.profile = new
+                    end
+                end
+
+                for _, t in pairs(type(store.borrowed) == "table" and store.borrowed or {}) do
+                    if type(t) == "table" and t.base == old then
+                        t.base = new
+                    end
+
+                    for _, loan in ipairs(type(t) == "table" and type(t.stack) == "table" and t.stack or {}) do
+                        if type(loan) == "table" and loan[1] == old then
+                            loan[1] = new
+                        end
+                    end
+                end
+            end
+        end
+
         -- The character read again (a level, or what the project's `who` adds and its `same(before,
         -- after)` compares: a profession learned or ranked up), and the watchers told when a default
         -- may have changed. A level-up event gives the new `level`, taken should UnitLevel still answer
@@ -663,6 +708,8 @@ return {
             end
 
             M.apply(given)
+            -- After the installer's, so an installer that still names an old profile is moved too.
+            rename()
 
             --@debug@
             require("log").print("settings", "for", M.me(), "profile", tostring(M.profile()))
