@@ -636,8 +636,10 @@ return {
 
         -- Call once, after the saved data is loaded (ADDON_LOADED for an addon): `saved` is the table
         -- the game stores (made first when nil: `MyAddonDB = MyAddonDB or {}`), and `given` what an
-        -- installer hands over, if any (see apply). The defaults are worked out again when the level
-        -- changes, and on the setting-list's `relearnOn` events (TrapAuras' SKILL_LINES_CHANGED).
+        -- installer hands over, if any (see apply). The setting-list's `migrate(layer, settings)` goes
+        -- first, for each layer already kept (the account's, each character's and each profile's). The
+        -- defaults are worked out again when the level changes, and on the setting-list's `relearnOn`
+        -- events (TrapAuras' SKILL_LINES_CHANGED).
         function M.attach(saved, given)
             store = saved
 
@@ -646,6 +648,20 @@ return {
             end
 
             M.generation = M.generation + 1
+
+            -- What the project kept in an older shape, brought up to date before the installer's.
+            if M.list.migrate then
+                M.list.migrate(store.account, M)
+
+                for _, name in ipairs({ "characters", "profiles" }) do
+                    for _, t in pairs(store[name]) do
+                        if type(t) == "table" then
+                            M.list.migrate(t, M)
+                        end
+                    end
+                end
+            end
+
             M.apply(given)
 
             --@debug@

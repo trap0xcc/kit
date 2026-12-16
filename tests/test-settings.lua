@@ -207,6 +207,23 @@ do
   assert(select(2, S.get("look.scale")) == "default")
 end
 
+-- A project's `migrate` brings each layer kept in an older shape up to date, once, before an installer's.
+do
+  local list = { profiles = { "Default" }, notes = {}, { key = "look.scale", section = "Look", group = "Size",
+    name = "Scale", type = "number", min = 0, max = 9, desc = "Size.", default = function() return 1 end } }
+  local seen = {}
+  list.migrate = function(t, S)
+    seen[#seen + 1] = t
+    assert(S.who().level == 40, "the settings are given")
+    if t.size then t.look, t.size = { scale = t.size }, nil end
+  end
+  local saved = { account = { size = 3 }, characters = { ["Test Player"] = { size = 4 }, Other = "junk" },
+    profiles = { Default = { size = 5 } } }
+  local S = game(saved, list, nil, { id = 1, account = { look = { scale = 6 } } })
+  assert(#seen == 3 and saved.characters["Test Player"].look.scale == 4 and saved.profiles.Default.look.scale == 5)
+  assert(S.stored("look.scale", "account") == 6, "then the installer's")
+end
+
 -- Places: a table of its own in the saved data.
 do
   local saved = {}

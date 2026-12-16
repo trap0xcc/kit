@@ -103,6 +103,11 @@ On the list itself, all optional:
 | `who`          | `function(w)`: adds the project's own fields to `who`      |
 | `same`         | `function(before, after)`: whether those fields are equal  |
 | `relearnOn`    | Events after which `who` is read again                     |
+| `migrate`      | `function(layer, settings)`: brings a layer up to date     |
+
+`migrate` is called once at `attach`, before an installer's settings are taken,
+for the account's layer and each character's and profile's that is kept: a
+project that changed how it keeps a setting moves the old values there.
 
 `who` is read again on a level-up and after each of `relearnOn`; when the level
 changed, or `same` says the rest did, every watcher hears of it, as defaults may
