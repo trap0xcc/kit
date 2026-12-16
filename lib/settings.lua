@@ -303,15 +303,27 @@ return {
             return value, "default", why
         end
 
+        -- Writes `value` for setting `s` into layer table `t`, and what the setting's `with(value)` says
+        -- to write beside it, { { key, value }, ... } (a nil value removes): settings that go together,
+        -- such as two ways to say one number, of which one counts.
+        local function write(t, s, value)
+            put(t, s.key, copy(value))
+
+            for _, pair in ipairs(s.with and s.with(value) or {}) do
+                assert(byKey[pair[1]], "no setting " .. tostring(pair[1]))
+                put(t, pair[1], copy(pair[2]))
+            end
+        end
+
         -- Keeps `value` for setting `key` in `where` ("character", "account" or "profile"), for
         -- `owner` (this character, or its active profile, when nil).
         function M.set(key, value, where, owner)
-            assert(byKey[key], "no setting " .. tostring(key))
+            local s = assert(byKey[key], "no setting " .. tostring(key))
 
             local t = layer(where, true, owner)
 
             if t then
-                put(t, key, copy(value))
+                write(t, s, value)
                 changed()
             end
         end
@@ -323,8 +335,7 @@ return {
 
             if t then
                 for _, pair in ipairs(list) do
-                    assert(byKey[pair[1]], "no setting " .. tostring(pair[1]))
-                    put(t, pair[1], copy(pair[2]))
+                    write(t, assert(byKey[pair[1]], "no setting " .. tostring(pair[1])), pair[2])
                 end
 
                 changed()

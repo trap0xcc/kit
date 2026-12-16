@@ -246,6 +246,28 @@ do
   assert(S2.stored("look.tint", "profile") == 4 and S2.profile() == "Default", "again: nothing more to move")
 end
 
+-- A setting's `with` writes others beside it, in the same layer: two ways to say one number.
+do
+  local list = { notes = {} }
+  list[1] = { key = "t.hours", section = "T", group = "T", name = "Hours", type = "number", min = 0, max = 9,
+    desc = "Hours.", default = function() return 2 end,
+    with = function() return { { "t.items", -1 } } end }
+  list[2] = { key = "t.items", section = "T", group = "T", name = "Items", type = "number", min = -1, max = 9,
+    desc = "Items.", default = function() return -1 end,
+    with = function(n) if n >= 0 then return { { "t.hours" } } end end }
+  local S = game(nil, list)
+  S.set("t.hours", 5, "account")
+  S.set("t.items", 7, "character")
+  S.set("t.hours", 3, "character")
+  assert(S.get("t.hours") == 3 and S.get("t.items") == -1, "hours set: items unset in the same layer")
+  S.set("t.items", 4, "character")
+  assert(S.stored("t.hours", "character") == nil and S.get("t.hours") == 5, "items set: the hours of the layer go")
+  S.set("t.items", -1, "character")
+  assert(S.stored("t.items", "character") == -1)
+  S.setMany({ { "t.hours", 1 } }, "account")
+  assert(S.stored("t.items", "account") == -1, "setMany too")
+end
+
 -- Places: a table of its own in the saved data.
 do
   local saved = {}

@@ -87,6 +87,11 @@ What the window needs, by kind:
 | `hidden`    | any                 | Kept and watched, not listed in the window |
 | `short`     | any                 | More words for the search                  |
 
+A setting may also have `with`, `function(value)`: it gives
+`{ { key, value }, ... }`, written in the same layer when the setting is (a nil
+value removes one). For settings that go together, such as a number given two
+ways, of which one counts.
+
 A `pad` preview is `{ { x, y, w, h }, ... }` in the screen's units from its
 middle; a box with `bound` is not drawn, but its edges keep to the screen.
 
