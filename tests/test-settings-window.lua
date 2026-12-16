@@ -94,6 +94,19 @@ do
   assert(not G.KitSettingsWindow:IsShown())
 end
 
+-- open: the window at a section, scrolled to a group, whether it was shown or not.
+do
+  local G, _, window = game()
+  window.install()
+  window.open("Rogue", "Rogue")
+  assert(G.KitSettingsWindow:IsShown(), "opened")
+  assert(G.KitSettingsWindow.section == "Rogue", tostring(G.KitSettingsWindow.section))
+  window.open("General", "Main")
+  assert(G.KitSettingsWindow:IsShown() and G.KitSettingsWindow.section == "General", "moved, still shown")
+  window.open("General", "Main")
+  assert(G.KitSettingsWindow:IsShown() and G.KitSettingsWindow.section == "General", "the same section again")
+end
+
 -- Without profiles: two tabs.
 do
   local list = every()
