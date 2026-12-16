@@ -154,10 +154,10 @@ A `buttons` entry is a button left of the search box (`width` is 56 by default).
 The window closes first, then `click()` is called: for something that would
 otherwise be shown behind the window (TrapAuras' tour).
 
-The window also offers its pick list (`choose`), its confirm box (`confirm`),
-the time slider (`slider`), `pickProfile`, `minimapClick` and `minimapTooltip`;
-and calls `away(mouse)`, when the project sets it, with a click that closed the
-pick list.
+The window also offers its pick list (`choose`; a `RULE` among its names draws a
+divider), its confirm box (`confirm`), the time slider (`slider`),
+`pickProfile`, `minimapClick` and `minimapTooltip`; and calls `away(mouse)`,
+when the project sets it, with a click that closed the pick list.
 
 ## Watching
 

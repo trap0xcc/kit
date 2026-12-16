@@ -124,6 +124,12 @@ do
   assert(not popup.lines[2]:IsShown(), "a line left over from the longer list")
   G.press(popup.away, "OnMouseDown", "RightButton")
   assert(not popup:IsShown() and away == "RightButton")
+  -- A divider is a line that is no name: shown as a rule, never picked, and none left on a later list.
+  assert(window.RULE == "-")
+  window.choose(G.UIParent, { "A", window.RULE, "B" }, function() end)
+  assert(#popup.lines >= 3 and popup.lines[1].name == "A" and popup.lines[2].name == nil and popup.lines[3].name == "B")
+  window.choose(G.UIParent, { "X", "Y", "Z" }, function() end)
+  assert(popup.lines[2].name == "Y", "a line that was a divider is a name again")
 end
 
 -- The confirm box: yes does it, Cancel does not.

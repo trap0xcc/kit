@@ -33,6 +33,9 @@ return {
         local TOP = -124                                   -- where the settings start
         local HEAD, INDENT, LINE = 28, 14, 20              -- an area heading's height; its sections' indent; a section's line
         local GREY = "|cff9d9d9d"
+        -- In a list's names, a divider between groups of lines (a project's menu): a thin rule in a
+        -- short gap, never picked.
+        local RULE, GAP = "-", 9
 
         local window, popup, footer, go
         local hooks = {}
@@ -160,8 +163,9 @@ return {
         end
 
         -- A list of names to pick one from, under `anchor`; `pick(name)`, with "" for None when
-        -- `none` says so. One list, on the screen's top layer, whose lines are made once and used
-        -- again (a line left over from a longer list is hidden, never left behind).
+        -- `none` says so, and a divider for each RULE among them. One list, on the screen's top
+        -- layer, whose lines are made once and used again (a line left over from a longer list is
+        -- hidden, never left behind; a divider is a line too, that takes no mouse).
         local function choose(anchor, names, pick, none, show)
             if not popup then
                 popup = CreateFrame("Frame", NAME .. "Picker", UIParent)
@@ -232,6 +236,8 @@ return {
                 all[#all + 1] = name
             end
 
+            local tall = 0
+
             for i = 1, math.max(#all, #popup.lines) do
                 local line = popup.lines[i]
 
@@ -240,8 +246,12 @@ return {
                     line.label = panel.label(line, "GameFontHighlightSmall", "LEFT", 4, 0)
                     line.label:SetJustifyH("LEFT")
                     line.label:SetWordWrap(false)
-                    line:SetSize(200, ROW)
-                    line:SetPoint("TOPLEFT", popup.list, "TOPLEFT", 0, -(i - 1) * ROW)
+                    line:SetWidth(200)
+                    line.rule = line:CreateTexture(nil, "ARTWORK")
+                    line.rule:SetColorTexture(0.6, 0.6, 0.6, 0.5)
+                    line.rule:SetHeight(1)
+                    line.rule:SetPoint("LEFT", line, "LEFT", 4, 0)
+                    line.rule:SetPoint("RIGHT", line, "RIGHT", -4, 0)
                     line:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
                     line:SetScript("OnClick", function(self)
                         --@debug@
@@ -254,8 +264,17 @@ return {
                 end
 
                 if all[i] then
-                    line.name = all[i]
-                    line.label:SetText(all[i] == "" and (GREY .. "None|r") or (show and show(all[i]) or all[i]))
+                    local rule = all[i] == RULE
+
+                    -- A divider has no name, so it is never picked nor drawn again (OnUpdate).
+                    line.name = not rule and all[i] or nil
+                    line.label:SetText(rule and "" or all[i] == "" and (GREY .. "None|r") or (show and show(all[i]) or all[i]))
+                    line.rule:SetShown(rule)
+                    line:EnableMouse(not rule)
+                    line:SetHeight(rule and GAP or ROW)
+                    line:ClearAllPoints()
+                    line:SetPoint("TOPLEFT", popup.list, "TOPLEFT", 0, -tall)
+                    tall = tall + (rule and GAP or ROW)
                     line:Show()
                 else
                     line:Hide()
@@ -272,7 +291,7 @@ return {
 
             -- Room for a scroll bar only when there is one (seen in the client: the short profile list
             -- was far wider than its names).
-            local scrolls = #all * ROW + 12 > 260
+            local scrolls = tall + 12 > 260
 
             wide = math.min(wide, 460)
             popup:SetWidth(wide + (scrolls and 40 or 14))
@@ -285,8 +304,8 @@ return {
             end
 
             popup.pick, popup.show = pick, show
-            popup.list:SetHeight(#all * ROW)
-            popup:SetHeight(math.min(260, #all * ROW + 12))
+            popup.list:SetHeight(tall)
+            popup:SetHeight(math.min(260, tall + 12))
             popup.scroll:SetVerticalScroll(0)
 
             -- A scroll bar only for a list taller than the popup. Seen in the client: measured from
@@ -1741,7 +1760,7 @@ return {
         end
 
         -- The same list, for other code (tier-menu).
-        M.choose = choose
+        M.choose, M.RULE = choose, RULE
 
         -- A time slider at the mouse, before a timer starts (hiding, a profile for a while):
         -- `minutes` to begin with, `text` before the time ("Hide for"), and `accept` called with the
