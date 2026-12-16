@@ -312,8 +312,9 @@ return {
             end
 
             -- As wide as the longest name (within reason), each on one line (seen in the client: the
-            -- camp items wrapped onto two lines in a list of fixed width).
-            local wide = 80
+            -- camp items wrapped onto two lines in a list of fixed width). No wider for short names
+            -- (seen in the client: the profile list, names of one word, had room for twice them).
+            local wide = 40
 
             for i = 1, #all do
                 wide = math.max(wide, popup.lines[i].label:GetStringWidth() + 12)
