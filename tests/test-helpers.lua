@@ -201,6 +201,57 @@ do
   assert(P.buffStacks("Well-Rested") == 1, "a secret count is not read: one")
 end
 
+-- player-state: a buff is running out with `early()` percent of its duration left, not before; never one that
+-- does not end, a secret time, or with early at 0. Until then one timer waits for the line and calls `crossed`,
+-- the latest per buff only.
+do
+  local P, G = load("player-state")
+  local timers, crossed, percent = {}, 0, 3
+  G.C_Timer = { After = function(delay, fn) timers[#timers + 1] = { at = G.now + delay, fn = fn } end }
+  P.early = function() return percent end
+  P.crossed = function() crossed = crossed + 1 end
+  local auras = {}
+  G.C_UnitAuras = { GetPlayerAuraBySpellID = function(id) return auras[id] end,
+    GetAuraDataBySpellName = function(_, name) return auras[name] end }
+  assert(P.runningOut(1459) == false and #timers == 0, "no buff: not running out, no timer")
+  auras[1459] = { duration = 1800, expirationTime = 1800 }
+  G.now = 1700
+  assert(P.runningOut(1459) == false and #timers == 1 and timers[1].at > 1746 and timers[1].at < 1747,
+    "up with 100 s left: not yet, a timer for 54 s before the end")
+  assert(P.runningOut(1459) == false and #timers == 1, "asked again: the same timer")
+  G.now = 1745; assert(P.runningOut(1459) == false, "just before the line")
+  G.now = 1746; assert(P.runningOut(1459) == true, "on the line")
+  G.now = 1800; assert(P.runningOut(1459) == true)
+  -- a refresh moves the line, and the old timer says nothing
+  G.now = 1700
+  local first = timers[1]
+  auras[1459] = { duration = 1800, expirationTime = 3500 }
+  assert(P.runningOut(1459) == false and #timers == 2)
+  G.now = first.at; first.fn()
+  assert(crossed == 0, "the timer of a refreshed buff stays quiet")
+  G.now = timers[2].at; timers[2].fn()
+  assert(crossed == 1 and P.runningOut(1459) == true, "the latest timer calls `crossed`")
+  -- by name, the same
+  auras["Inner Fire"] = { duration = 600, expirationTime = G.now + 10 }
+  assert(P.runningOut("Inner Fire") == true, "by name: 10 s of 600 is under 3%")
+  -- never: a buff that does not end, a secret time, early at 0 or not given
+  auras["Trueshot Aura"] = { duration = 0, expirationTime = 0 }
+  assert(P.runningOut("Trueshot Aura") == false, "a buff with no duration never runs out")
+  local hidden = {}
+  auras["Thorns"] = { duration = hidden, expirationTime = G.now + 1 }
+  G.issecretvalue = function(v) return v == hidden end
+  assert(P.runningOut("Thorns") == false, "a secret duration is never compared")
+  auras["Thorns"] = { duration = 600, expirationTime = hidden }
+  assert(P.runningOut("Thorns") == false, "nor a secret end")
+  percent = 0
+  assert(P.runningOut("Inner Fire") == false, "at 0 only a missing buff counts")
+  percent = 50
+  auras["Thorns"] = { duration = 600, expirationTime = G.now + 300 }
+  assert(P.runningOut("Thorns") == true, "the share is early(): half of it left at 50")
+  P.early = nil
+  assert(P.runningOut("Thorns") == false, "no `early`: never")
+end
+
 -- player-state: an item is ready with no cooldown or one not started; a secret name matches nothing;
 -- a secret cooldown reads as none; a weapon's kind; the scan tooltip is the project's.
 do
